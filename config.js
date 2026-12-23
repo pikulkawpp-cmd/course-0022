@@ -1,2 +1,2 @@
 // [กรอก] URL ของ Web app จttpาก Apps Script (ลงท้าย /exec)
-const API = 'https://script.google.com/macros/s/AKfycbzqQl28x815khChYqBCHqI4Di0L4kRT_aeVo0cTM6toKrvKRQO3xVujrsI6GcS4ukHYGw/exec';
+const API = 'https://script.google.com/macros/s/AKfycbzNU5WJ6EkPQqmHTJH5YDKAu8iCz3_ZSKjGB2DU8A-PR05eOhyKo-ZAmt7y68Su-JZMbg/exec';

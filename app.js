@@ -34,9 +34,9 @@ async function api(action, data = {}) {
 function logout() { token = null; sessionStorage.clear(); showLogin(); }
 
 function showLogin() {
-  const u = el('input', { placeholder:'ชื่อผู้ใช้', autocomplete:'username' });
+  const u = el('input', { placeholder:'ชื่อผู้ใช้ หรือ อีเมล', autocomplete:'username' });
   const p = el('input', { placeholder:'รหัสผ่าน', type:'password', autocomplete:'current-password' });
-  const form = el('form', { className:'stack' }, u, p, el('button', { textContent:'เข้าสู่ระบบ' }), btn('สมัครลงทะเบียน', showRegister), btn('เข้าสู่ระบบเจ้าของระบบ (อีเมล)', showOwner));
+  const form = el('form', { className:'stack' }, u, p, el('button', { textContent:'เข้าสู่ระบบ' }), btn('สมัครลงทะเบียน', showRegister));
   form.onsubmit = async e => {
     e.preventDefault();
     token = (await api('login', { username:u.value, password:p.value })).token;
@@ -44,18 +44,6 @@ function showLogin() {
     showHome();
   };
   app.replaceChildren(form);
-}
-
-async function showOwner() {
-  await api('otp');
-  const c = el('input', { placeholder:'รหัส 6 หลักจากอีเมล', inputMode:'numeric', autocomplete:'one-time-code' });
-  app.replaceChildren(el('div', { className:'stack owner' }, c,
-    btn('ยืนยัน', async () => {
-      token = (await api('ownerLogin', { code:c.value })).token;
-      sessionStorage.setItem('token', token);
-      showHome();
-    }), btn('กลับ', showLogin)));
-  msg.textContent = 'ส่งรหัสไปที่อีเมลเจ้าของระบบแล้ว';
 }
 
 function showRegister() {
