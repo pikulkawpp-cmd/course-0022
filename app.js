@@ -47,8 +47,8 @@ function showLogin() {
 }
 
 function showRegister() {
-  const n = el('input', { placeholder:'ยศ ชื่อ นามสกุล' });
-  const u = el('input', { placeholder:'ชื่อผู้ใช้ (ภาษาอังกฤษ)' });
+  const n = el('input', { placeholder:'ยศ ชื่อใน Roblox' });
+  const u = el('input', { placeholder:'ชื่อใน Roblox' });
   const p = el('input', { placeholder:'รหัสผ่าน (8 ตัวขึ้นไป)', type:'password' });
   const { owner, ...choices } = ROLES;
   const r = select(choices, 'instructor');
