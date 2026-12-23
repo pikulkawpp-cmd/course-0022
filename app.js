@@ -1,5 +1,5 @@
-const ROLES = { instructor:'ครูฝึก', staff:'พนักงานจัดการหลักสูตร', head:'หัวหน้าพนักงานจัดการหลักสูตร', admin:'แอดมิน' };
-const RANK = { instructor:1, staff:2, head:3, admin:4 };
+const ROLES = { instructor:'ครูฝึก', staff:'พนักงานจัดการหลักสูตร', head:'หัวหน้าพนักงานจัดการหลักสูตร', admin:'ผู้ดูแลระบบ', owner:'เจ้าของระบบ' };
+const RANK = { instructor:1, staff:2, head:3, admin:4, owner:5 };
 const STATUS = { pending:'รออนุมัติ', active:'อนุมัติแล้ว', disabled:'ระงับ' };
 let token = sessionStorage.getItem('token'), me;
 
@@ -36,7 +36,7 @@ function logout() { token = null; sessionStorage.clear(); showLogin(); }
 function showLogin() {
   const u = el('input', { placeholder:'ชื่อผู้ใช้', autocomplete:'username' });
   const p = el('input', { placeholder:'รหัสผ่าน', type:'password', autocomplete:'current-password' });
-  const form = el('form', { className:'stack' }, u, p, el('button', { textContent:'เข้าสู่ระบบ' }), btn('สมัครลงทะเบียน', showRegister));
+  const form = el('form', { className:'stack' }, u, p, el('button', { textContent:'เข้าสู่ระบบ' }), btn('สมัครลงทะเบียน', showRegister), btn('เข้าสู่ระบบเจ้าของระบบ (อีเมล)', showOwner));
   form.onsubmit = async e => {
     e.preventDefault();
     token = (await api('login', { username:u.value, password:p.value })).token;
@@ -46,12 +46,24 @@ function showLogin() {
   app.replaceChildren(form);
 }
 
+async function showOwner() {
+  await api('otp');
+  const c = el('input', { placeholder:'รหัส 6 หลักจากอีเมล', inputMode:'numeric', autocomplete:'one-time-code' });
+  app.replaceChildren(el('div', { className:'stack owner' }, c,
+    btn('ยืนยัน', async () => {
+      token = (await api('ownerLogin', { code:c.value })).token;
+      sessionStorage.setItem('token', token);
+      showHome();
+    }), btn('กลับ', showLogin)));
+  msg.textContent = 'ส่งรหัสไปที่อีเมลเจ้าของระบบแล้ว';
+}
+
 function showRegister() {
   const n = el('input', { placeholder:'ยศ ชื่อ นามสกุล' });
   const u = el('input', { placeholder:'ชื่อผู้ใช้ (ภาษาอังกฤษ)' });
   const p = el('input', { placeholder:'รหัสผ่าน (8 ตัวขึ้นไป)', type:'password' });
-  const { admin, ...choices } = ROLES;
-  const r = select(choices);
+  const { owner, ...choices } = ROLES;
+  const r = select(choices, 'instructor');
   app.replaceChildren(el('div', { className:'stack' }, n, u, p, r,
     btn('ส่งคำขอลงทะเบียน', async () => {
       await api('register', { name:n.value, username:u.value, password:p.value, role:r.value });
